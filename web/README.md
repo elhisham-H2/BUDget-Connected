@@ -6,6 +6,8 @@ React, TypeScript and Vite. Follows `../shared/SPEC.md` and uses the calculation
 
 Needs Node 22 or later.
 
+On a Mac, double-click `start.command`. Or run:
+
 ```sh
 npm install
 npm run dev
