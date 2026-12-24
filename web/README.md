@@ -25,7 +25,7 @@ Open the address it prints. Choose **Use on this device only** to try it without
 
 Copy `.env.example` to `.env.local` and add your Firebase settings. To use the emulators instead, set `VITE_USE_EMULATORS=true` and run `npm run emulators` from the repository root.
 
-**Not tested yet:** sign-up, sync and account deletion against Firestore. Run `npm run test:rules` and test those with fictional data before using real accounts.
+To check accounts and sync with a throwaway database, double-click `test.command` in the repository root. To update the live site, use `deploy.command`.
 
 ## Layout
 
