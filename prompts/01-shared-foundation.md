@@ -1,5 +1,7 @@
 # Step 1: Shared foundation
 
+> **Drafted.** Kept for reference. `shared/SPEC.md` replaces anything here that differs, including how card balances work.
+
 Build the shared foundation for BUDget, a budgeting app with iOS, Android and web clients. Work in this repository. Read `../BudgetApp` for reference, but don't edit it.
 
 Use Firebase Auth (email/password) and Firestore on the free Spark plan. No Cloud Functions or paid services.

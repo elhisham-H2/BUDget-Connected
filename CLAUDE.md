@@ -1,6 +1,6 @@
 # Project rules
 
-- Read `README.md` and, once it exists, `shared/SPEC.md` before changing anything.
+- Read `README.md` and `shared/SPEC.md` before changing anything.
 - `shared/SPEC.md` is the contract for every client. If it needs to change, stop and ask.
 - The iPhone app is at `../BudgetApp`. Treat it as read-only unless running `prompts/04-connect-ios.md`.
 - This repository is public. Use fictional data only. Never commit personal details, real finances, keys or signing files.
