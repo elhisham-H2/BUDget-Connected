@@ -24,6 +24,7 @@ exports/
 # Web
 node_modules/
 dist/
+dist-test/
 coverage/
 
 # Firebase

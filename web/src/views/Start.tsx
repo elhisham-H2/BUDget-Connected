@@ -36,7 +36,7 @@ export function Welcome({ t, lang, setLang, onDevice }: { t: T; lang: Lang; setL
   </main>;
 }
 
-export function Onboarding({ t, lang, setLang, store }: { t: T; lang: Lang; setLang: (l: Lang) => void; store: Store }) {
+export function Onboarding({ t, lang, setLang, store, onLeave }: { t: T; lang: Lang; setLang: (l: Lang) => void; store: Store; onLeave: () => void }) {
   const [name, setName] = useState(''), [currency, setCurrency] = useState('CAD'), [day, setDay] = useState(1), [starter, setStarter] = useState(true);
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -52,5 +52,6 @@ export function Onboarding({ t, lang, setLang, store }: { t: T; lang: Lang; setL
       <div className="field"><label htmlFor="cycle">{t('cycleStartDay')}</label><select id="cycle" value={day} onChange={(e) => setDay(Number(e.target.value))}>{Array.from({ length: 28 }, (_, i) => <option key={i}>{i + 1}</option>)}</select><small>{t('cycleHint')}</small></div>
       <label className="check"><input type="checkbox" checked={starter} onChange={(e) => setStarter(e.target.checked)} />{t('starter')}</label>
       <button type="submit" className="primary">{t('start')}</button>
-    </form></main>;
+    </form>
+    <button type="button" className="quiet" onClick={() => void store.leave().then(onLeave)}>{t(store.mode === 'device' ? 'switchMode' : 'signOut')}</button></main>;
 }

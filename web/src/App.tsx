@@ -61,7 +61,7 @@ function Main({ store, lang, setLang, theme, setTheme, onLeave }: { store: Store
 
   const banner = toast && <div className="toast" role="status">{toast.text}{toast.undo && <button type="button" onClick={() => { toast.undo!(); setToast(null); }}>{t('undo')}</button>}<button type="button" aria-label={t('close')} onClick={() => setToast(null)}>✕</button></div>;
   if (!state?.ready) return <><p className="loading">{t('loading')}</p>{banner}</>;
-  if (!profile || !summary) return <><Onboarding t={t} lang={lang} setLang={setLang} store={store} />{banner}</>;
+  if (!profile || !summary) return <><Onboarding t={t} lang={lang} setLang={setLang} store={store} onLeave={onLeave} />{banner}</>;
 
   const dates = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-CA', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   const budget: Budget = {
