@@ -10,9 +10,9 @@ major=$(node -p 'process.versions.node.split(".")[0]')
 
 if [[ ! -d node_modules || package-lock.json -nt node_modules ]]; then
   echo "Installing. This can take a minute the first time."
-  npm ci || stop "The install failed. Copy the error above and send it to Claude."
+  npm ci || stop "The install failed. Copy the error above."
   touch node_modules
 fi
 
 echo "Starting BUDget. Press Control+C to stop it."
-npm run dev -- --open || stop "BUDget stopped. If that was unexpected, copy the error above and send it to Claude."
+npm run dev -- --open || stop "BUDget stopped. If that was unexpected, copy the error above."

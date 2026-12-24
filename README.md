@@ -9,7 +9,7 @@ Web and Android versions of BUDget, a personal budgeting app, plus the shared ba
 | `shared/` | Data contract, security rules and shared test cases |
 | `web/` | React and TypeScript web app |
 | `android/` | Kotlin and Jetpack Compose app |
-| `prompts/` | Build steps for Claude Code, in order |
+| `prompts/` | Build steps, in order |
 
 The iPhone app lives in its own repository.
 
