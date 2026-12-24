@@ -1,0 +1,47 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision
+
+# Personal data exports
+*.csv
+*.ofx
+*.qfx
+*.qbo
+backups/
+exports/
+
+# Web
+node_modules/
+dist/
+coverage/
+
+# Firebase
+.firebase/
+*-debug.log
+emulator-data/
+
+# Android
+.gradle/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+
+# Editors and macOS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.claude/settings.local.json
+.DS_Store
