@@ -51,9 +51,15 @@ export function dueDate(cycle, dueDay) {
 
 export function cardBalance(card, transactions) {
   const anchor = Date.parse(card.anchorAt);
-  return card.anchorBalanceMinor + sum(
-    live(transactions).filter((t) => t.cardId === card.id && Date.parse(t.occurredAt) > anchor),
-    (t) => ((t.type === 'expense') === card.isCredit ? t.amountMinor : -t.amountMinor));
+  const moneyIn = (t) => {
+    if (t.type === 'transfer') {
+      return (t.toCardId === card.id ? t.amountMinor : 0) - (t.cardId === card.id ? t.amountMinor : 0);
+    }
+    if (t.cardId !== card.id) return 0;
+    return t.type === 'income' ? t.amountMinor : -t.amountMinor;
+  };
+  const change = sum(live(transactions).filter((t) => Date.parse(t.occurredAt) > anchor), moneyIn);
+  return card.anchorBalanceMinor + (card.isCredit ? -change : change);
 }
 
 export function summarize(data, today) {

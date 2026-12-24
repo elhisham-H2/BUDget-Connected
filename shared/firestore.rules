@@ -59,12 +59,15 @@ service cloud.firestore {
 
     function validTransaction() {
       return recordShape(['title', 'amountMinor', 'type', 'localDate', 'occurredAt', 'categoryId',
-          'cardId', 'paymentMethod', 'source', 'importRef', 'notes'])
+          'cardId', 'toCardId', 'paymentMethod', 'source', 'importRef', 'notes'])
         && text(data().title, 1, 120)
         && whole(data().amountMinor, 1, 9000000000000)
-        && data().type in ['expense', 'income']
+        && data().type in ['expense', 'income', 'transfer']
+        && (data().type == 'transfer'
+          ? data().categoryId == null && data().cardId != data().toCardId
+          : data().toCardId == null)
         && date(data().localDate) && data().occurredAt is timestamp
-        && optionalId(data().categoryId) && optionalId(data().cardId)
+        && optionalId(data().categoryId) && optionalId(data().cardId) && optionalId(data().toCardId)
         && data().paymentMethod in ['applePay', 'googlePay', 'card', 'debit', 'cash', 'eTransfer']
         && data().source in ['manual', 'applePay', 'import', 'migration']
         && optionalText(data().importRef, 200) && optionalText(data().notes, 1000);

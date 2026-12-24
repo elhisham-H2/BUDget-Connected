@@ -36,7 +36,8 @@
             "occurredAt": "2026-03-01T17:00:00Z",
             "categoryId": null,
             "cardId": "debit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "t2",
@@ -46,7 +47,8 @@
             "occurredAt": "2026-03-02T17:00:00Z",
             "categoryId": "home",
             "cardId": "debit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "t3",
@@ -56,7 +58,8 @@
             "occurredAt": "2026-03-05T17:00:00Z",
             "categoryId": "food",
             "cardId": "credit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "t4",
@@ -66,7 +69,8 @@
             "occurredAt": "2026-03-10T17:00:00Z",
             "categoryId": "food",
             "cardId": "credit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "t5",
@@ -76,7 +80,8 @@
             "occurredAt": "2026-02-27T17:00:00Z",
             "categoryId": "fun",
             "cardId": "credit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "t6",
@@ -86,7 +91,8 @@
             "occurredAt": "2026-03-11T17:00:00Z",
             "categoryId": "fun",
             "cardId": "credit",
-            "deletedAt": "2026-03-12T00:00:00Z"
+            "deletedAt": "2026-03-12T00:00:00Z",
+            "toCardId": null
           },
           {
             "id": "t7",
@@ -96,7 +102,8 @@
             "occurredAt": "2026-03-12T17:00:00Z",
             "categoryId": null,
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           }
         ],
         "bills": [
@@ -213,7 +220,8 @@
             "occurredAt": "2026-02-25T17:00:00Z",
             "categoryId": "all",
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "b",
@@ -223,7 +231,8 @@
             "occurredAt": "2026-02-24T17:00:00Z",
             "categoryId": "all",
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "c",
@@ -233,7 +242,8 @@
             "occurredAt": "2026-03-01T17:00:00Z",
             "categoryId": null,
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "d",
@@ -243,7 +253,8 @@
             "occurredAt": "2026-03-05T17:00:00Z",
             "categoryId": "all",
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "e",
@@ -253,7 +264,8 @@
             "occurredAt": "2026-03-25T17:00:00Z",
             "categoryId": "all",
             "cardId": null,
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           }
         ],
         "bills": [
@@ -370,7 +382,8 @@
             "occurredAt": "2026-05-12T17:00:00Z",
             "categoryId": null,
             "cardId": "credit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "q",
@@ -380,7 +393,8 @@
             "occurredAt": "2026-05-09T17:00:00Z",
             "categoryId": "old",
             "cardId": "credit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "r",
@@ -390,7 +404,8 @@
             "occurredAt": "2026-05-13T17:00:00Z",
             "categoryId": null,
             "cardId": "debit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           },
           {
             "id": "s",
@@ -400,7 +415,8 @@
             "occurredAt": "2026-05-10T12:00:00Z",
             "categoryId": null,
             "cardId": "debit",
-            "deletedAt": null
+            "deletedAt": null,
+            "toCardId": null
           }
         ],
         "bills": [],
@@ -450,6 +466,141 @@
         "assets": -1500,
         "liabilities": -5000,
         "netWorth": 3500
+      }
+    },
+    {
+      "name": "Transfers change balances but aren't income or spending",
+      "today": "2026-06-10",
+      "data": {
+        "profile": {
+          "cycleStartDay": 1,
+          "manualAssetsMinor": 0
+        },
+        "categories": [],
+        "bills": [],
+        "debts": [],
+        "savingsGoals": [],
+        "cards": [
+          {
+            "id": "bank",
+            "isCredit": false,
+            "anchorBalanceMinor": 200000,
+            "anchorAt": "2026-06-01T04:00:00Z",
+            "cashbackBps": 0,
+            "deletedAt": null
+          },
+          {
+            "id": "visa",
+            "isCredit": true,
+            "anchorBalanceMinor": 50000,
+            "anchorAt": "2026-06-01T04:00:00Z",
+            "cashbackBps": 100,
+            "deletedAt": null
+          },
+          {
+            "id": "wallet",
+            "isCredit": false,
+            "anchorBalanceMinor": 0,
+            "anchorAt": "2026-06-01T04:00:00Z",
+            "cashbackBps": 0,
+            "deletedAt": null
+          }
+        ],
+        "transactions": [
+          {
+            "id": "pay",
+            "type": "transfer",
+            "amountMinor": 45000,
+            "localDate": "2026-06-02",
+            "occurredAt": "2026-06-02T17:00:00Z",
+            "categoryId": null,
+            "cardId": "bank",
+            "toCardId": "visa",
+            "deletedAt": null
+          },
+          {
+            "id": "atm",
+            "type": "transfer",
+            "amountMinor": 10000,
+            "localDate": "2026-06-03",
+            "occurredAt": "2026-06-03T17:00:00Z",
+            "categoryId": null,
+            "cardId": "bank",
+            "toCardId": "wallet",
+            "deletedAt": null
+          },
+          {
+            "id": "out",
+            "type": "transfer",
+            "amountMinor": 5000,
+            "localDate": "2026-06-04",
+            "occurredAt": "2026-06-04T17:00:00Z",
+            "categoryId": null,
+            "cardId": "bank",
+            "toCardId": null,
+            "deletedAt": null
+          },
+          {
+            "id": "in",
+            "type": "transfer",
+            "amountMinor": 2000,
+            "localDate": "2026-06-04",
+            "occurredAt": "2026-06-04T17:00:00Z",
+            "categoryId": null,
+            "cardId": null,
+            "toCardId": "wallet",
+            "deletedAt": null
+          },
+          {
+            "id": "advance",
+            "type": "transfer",
+            "amountMinor": 3000,
+            "localDate": "2026-06-05",
+            "occurredAt": "2026-06-05T17:00:00Z",
+            "categoryId": null,
+            "cardId": "visa",
+            "toCardId": "wallet",
+            "deletedAt": null
+          },
+          {
+            "id": "lunch",
+            "type": "expense",
+            "amountMinor": 1500,
+            "localDate": "2026-06-06",
+            "occurredAt": "2026-06-06T17:00:00Z",
+            "categoryId": null,
+            "cardId": "visa",
+            "toCardId": null,
+            "deletedAt": null
+          }
+        ]
+      },
+      "expected": {
+        "cycle": {
+          "start": "2026-06-01",
+          "end": "2026-07-01",
+          "daysLeft": 21
+        },
+        "income": 0,
+        "expense": 1500,
+        "net": -1500,
+        "budget": 0,
+        "remaining": -1500,
+        "safeToSpendToday": 0,
+        "savingsRateBps": 0,
+        "cashback": 15,
+        "spentByCategory": {},
+        "uncategorized": 1500,
+        "unpaidBills": 0,
+        "billDueDates": {},
+        "cardBalances": {
+          "bank": 140000,
+          "visa": 9500,
+          "wallet": 15000
+        },
+        "assets": 155000,
+        "liabilities": 9500,
+        "netWorth": 145500
       }
     }
   ]

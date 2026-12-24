@@ -18,7 +18,7 @@ const records = {
   categories: { name: 'Food', limitMinor: 50000, color: '7C3AED', icon: 'food', isEssential: true },
   transactions: {
     title: 'Groceries', amountMinor: 6435, type: 'expense', localDate: '2026-03-01', occurredAt: now, categoryId: null,
-    cardId: null, paymentMethod: 'debit', source: 'manual', importRef: null, notes: null,
+    cardId: null, toCardId: null, paymentMethod: 'debit', source: 'manual', importRef: null, notes: null,
   },
   bills: { name: 'Rent', amountMinor: 100000, reimbursementMinor: 0, dueDay: 31, group: 'shelter', lastPaidCycle: null },
   incomeSources: { name: 'Pay', amountMinor: 200000, notes: null },
@@ -79,11 +79,21 @@ for (const [kind, value] of Object.entries(records)) {
 test('rejects invalid values', async () => {
   const bad = [
     ['transactions', { amountMinor: 0 }], ['transactions', { amountMinor: 12.5 }], ['transactions', { amountMinor: '100' }],
-    ['transactions', { type: 'transfer' }], ['transactions', { localDate: '2026-13-01' }], ['transactions', { cardId: 'x' }],
+    ['transactions', { type: 'other' }], ['transactions', { type: 'transfer' }], ['transactions', { toCardId: randomUUID() }], ['transactions', { localDate: '2026-13-01' }], ['transactions', { cardId: 'x' }],
     ['cards', { last4: '4111111111111111' }], ['cards', { cashbackBps: 10001 }], ['bills', { dueDay: 32 }],
     ['bills', { reimbursementMinor: 100001 }], ['categories', { limitMinor: -1 }], ['categories', { name: '' }],
   ];
   for (const [kind, x] of bad) await assertFails(setDoc(ref('alice', kind), { ...records[kind], ...meta(), ...x }));
+});
+
+test('transfers need a card, no category, and two different cards', async () => {
+  const [a, b] = [randomUUID(), randomUUID()];
+  const save = (x) => setDoc(ref('alice', 'transactions'), { ...records.transactions, ...meta(), type: 'transfer', ...x });
+  await assertSucceeds(save({ cardId: a, toCardId: b }));
+  await assertSucceeds(save({ cardId: a }));
+  await assertSucceeds(save({ toCardId: b }));
+  await assertFails(save({ cardId: a, toCardId: a }));
+  await assertFails(save({ cardId: a, toCardId: b, categoryId: randomUUID() }));
 });
 
 test('createdAt cannot change', async () => {

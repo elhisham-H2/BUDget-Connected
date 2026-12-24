@@ -1,5 +1,7 @@
 # Step 2: Web app
 
+> **Started.** See `web/README.md` for what works and what still needs testing.
+
 Read `shared/SPEC.md` first and follow it exactly. Build the BUDget web app in `web/`.
 
 - React, TypeScript, Vite and the Firebase Web SDK. Make it an installable PWA.

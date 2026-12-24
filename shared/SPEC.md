@@ -72,15 +72,18 @@ Every record except the profile also has:
 |---|---|---|
 | `title` | string | 1 to 120 characters |
 | `amountMinor` | money | More than 0 |
-| `type` | string | `expense` or `income` |
+| `type` | string | `expense`, `income` or `transfer` |
 | `localDate` | date | The user's local date. Decides the budget cycle |
 | `occurredAt` | timestamp | Decides whether it affects a card balance |
 | `categoryId` | ID or null | `null` means uncategorized |
-| `cardId` | ID or null | |
+| `cardId` | ID or null | The card used. For a transfer, the card the money leaves |
+| `toCardId` | ID or null | Transfers only: the card the money goes to. Otherwise `null` |
 | `paymentMethod` | string | `applePay`, `googlePay`, `card`, `debit`, `cash` or `eTransfer` |
 | `source` | string | `manual`, `applePay`, `import` or `migration` |
 | `importRef` | string or null | Up to 200 characters. See section 7 |
 | `notes` | string or null | Up to 1000 characters |
+
+A transfer moves the user's own money, such as paying a credit card or withdrawing cash. It needs `cardId`, `toCardId` or both, and they can't be the same. Its `categoryId` is `null`. If one side isn't a card in the app, leave that side `null`.
 
 ### `users/{uid}/bills/{id}`
 
@@ -144,6 +147,8 @@ A cycle starts on `cycleStartDay` and ends the day before the next one starts. W
 
 If a category is missing or deleted, its transactions count as uncategorized.
 
+Transfers never count as income, expense or cashback. They only change card balances.
+
 ### 5.3 Bills and debts
 
 - The due date is `dueDay` within the cycle. In a shorter month, use the last day of that month.
@@ -154,7 +159,7 @@ If a category is missing or deleted, its transactions count as uncategorized.
 
 **Balances are calculated, never stored.** A card stores one known balance (`anchorBalanceMinor`) and the time it was correct (`anchorAt`). The current balance is that amount plus every transaction on the card with `occurredAt` after `anchorAt`.
 
-| Card | Expense | Income |
+| Card | Expense, or transfer out | Income, or transfer in |
 |---|---|---|
 | Debit or cash | Subtract | Add |
 | Credit (balance is money owed) | Add | Subtract |
@@ -178,14 +183,15 @@ This means a retry, an offline edit or two devices can't count a purchase twice.
 - If two devices change the same field, the last write to reach the server wins.
 - To delete, set `deletedAt`. A late edit from another device doesn't bring the record back.
 - To undo, set `deletedAt` to `null`.
+- While a write is waiting, Firestore reads server times as `null`. Read them as estimates, or a record deleted offline will reappear.
 - Show when changes are waiting to sync. Never report an offline change as synced.
 - If an app reads a `schemaVersion` higher than it supports, it must not write to that record. Ask the user to update.
 
 ## 7. Imports
 
 - Show a preview before saving.
-- Set `importRef` to the bank's own transaction ID when there is one. Otherwise use a hash of the account nickname, date, amount, description and the row's position among identical rows.
-- Build the document ID as a UUIDv5 from `uid` and `importRef`, so importing a file twice can't create duplicates.
+- Set `importRef` to the bank's own transaction ID when there is one. Otherwise use the lowercase SHA-256 hex of `cardId|date|amount|description|n`. `cardId` is empty without a card, `amount` is signed minor units (negative for expenses), `description` is trimmed, and `n` counts identical rows from 0.
+- Build the document ID as a UUIDv5 with namespace `6f1d3c52-8a57-4c0e-9b1e-2d7f4a90c3b8` and name `uid:importRef`, so importing a file twice can't create duplicates. Skip IDs that already exist, including deleted ones.
 - Never create sample or placeholder transactions.
 
 ## 8. Moving iPhone data to the cloud
@@ -208,8 +214,9 @@ These are deliberate. The iPhone app needs the same changes in step 4.
 | Paid status is a switch that must be reset | Resets each cycle |
 | Card balances stop at 0, so deleting a purchase later can give a wrong balance | Balances can go below 0 |
 | Assumes 2% cashback on Apple Pay without a card | 0 without a card |
+| Has no transfers | Has a `transfer` type |
 
 ## 10. Known limits
 
-- There's no transfer type. Paying a credit card from a bank account looks like an expense and an income. Until one is added, users should correct the two balances instead.
 - One currency per account.
+- Imported files can't tell transfers apart from purchases. Users change the type themselves.
