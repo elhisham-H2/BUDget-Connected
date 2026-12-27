@@ -47,6 +47,16 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: npx firebase emulators:exec --only auth,firestore --project demo-budget "cd android && ./gradlew connectedDebugAndroidTest"
+      - name: Show what failed
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for path in glob.glob('android/app/build/outputs/androidTest-results/**/*.xml', recursive=True):
+              for case in ET.parse(path).iter('testcase'):
+                  for bad in case.findall('failure') + case.findall('error'):
+                      print(f"::error title={case.get('name')}::" + '%0A'.join((bad.text or '').splitlines()[:12]))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
