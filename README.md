@@ -2,7 +2,7 @@
 
 Web and Android versions of BUDget, a personal budgeting app, plus the shared backend that will keep them in sync with the iPhone app.
 
-**Status:** the web app is online at https://budget-connected.web.app, with accounts and sync. The Android app is written but hasn't been built or tested yet. The iPhone app isn't connected yet.
+**Status:** the web app is online at https://budget-connected.web.app, with accounts and sync. The Android app builds, but hasn't been tried on a real phone yet. The iPhone app connects to the same accounts, on a branch that isn't merged yet.
 
 | Folder | Purpose |
 |---|---|

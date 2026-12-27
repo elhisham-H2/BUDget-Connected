@@ -6,6 +6,8 @@ Kotlin & Jetpack Compose. It follows `shared/SPEC.md` & uses the same database a
 - `store/`: storage on this phone, or in Firebase.
 - `ui/`: the screens.
 
+Settings can also save an encrypted copy of the budget to one file you pick, such as one in Google Drive. It uses the same locked format as the iPhone app, but the budgets inside aren't interchangeable.
+
 ## Settings
 
 Copy `local.properties.example` to `local.properties` & fill it in. Git ignores that file. Without it, the app still builds & works in "this device only" mode.

@@ -12,6 +12,11 @@ import org.json.JSONObject
 import java.io.File
 import java.util.UUID
 
+internal fun toRec(o: JSONObject) = Rec(o.keys().asSequence().associateWith { k ->
+    when (val x = o.get(k)) { JSONObject.NULL -> null; is Int -> x.toLong(); else -> x }
+})
+internal fun toJson(r: Rec) = JSONObject().apply { r.v.forEach { (k, x) -> put(k, x ?: JSONObject.NULL) } }
+
 /** Keeps everything in one private file on this phone. Useful for trying the app without an account. */
 class DeviceStore(context: Context) : Store {
     private class Saved(val uid: String, val profile: Rec?, val data: Data)
@@ -28,22 +33,18 @@ class DeviceStore(context: Context) : Store {
         if (!file.baseFile.exists()) return Saved("device-${UUID.randomUUID()}", null, Data())
         val json = JSONObject(file.readFully().decodeToString())
         return Saved(
-            json.getString("uid"), json.optJSONObject("profile")?.let(::rec),
-            Data(Kind.entries.associateWith { k -> json.optJSONArray(k.key)?.let { a -> List(a.length()) { rec(a.getJSONObject(it)) } } ?: emptyList() }),
+            json.getString("uid"), json.optJSONObject("profile")?.let(::toRec),
+            Data(Kind.entries.associateWith { k -> json.optJSONArray(k.key)?.let { a -> List(a.length()) { toRec(a.getJSONObject(it)) } } ?: emptyList() }),
         )
     }
-    private fun rec(o: JSONObject) = Rec(o.keys().asSequence().associateWith { k ->
-        when (val x = o.get(k)) { JSONObject.NULL -> null; is Int -> x.toLong(); else -> x }
-    })
-    private fun json(r: Rec) = JSONObject().apply { r.v.forEach { (k, x) -> put(k, x ?: JSONObject.NULL) } }
 
     private fun emit() = onState(StoreState(ready = true, saved.profile, saved.data, pending = false, offline = false))
 
     private fun commit(profile: Rec? = saved.profile, data: Data = saved.data) {
         try {
             val json = JSONObject().put("uid", saved.uid)
-            profile?.let { json.put("profile", json(it)) }
-            for (k in Kind.entries) json.put(k.key, JSONArray(data[k].map(::json)))
+            profile?.let { json.put("profile", toJson(it)) }
+            for (k in Kind.entries) json.put(k.key, JSONArray(data[k].map(::toJson)))
             val out = file.startWrite()
             try { out.write(json.toString().toByteArray()); file.finishWrite(out) } catch (e: Exception) { file.failWrite(out); throw e }
             saved = Saved(saved.uid, profile, data)

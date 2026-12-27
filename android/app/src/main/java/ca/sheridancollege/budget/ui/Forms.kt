@@ -288,6 +288,7 @@ fun Settings(b: Budget, activity: MainActivity) {
             Check(b.t("lock"), model.lock) { on -> if (on && !activity.canLock()) error = b.t("lockOff") else { error = ""; model.changeLock(on) } }
             Muted(b.t("lockHint"))
         }
+        BackupPanel(b)
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
 
         val leave = { run { it.leave() } }

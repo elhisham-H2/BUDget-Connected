@@ -11,12 +11,17 @@ import androidx.compose.runtime.setValue
 import ca.sheridancollege.budget.core.Kind
 import ca.sheridancollege.budget.core.Rec
 import ca.sheridancollege.budget.core.word
+import ca.sheridancollege.budget.store.Backup
 import ca.sheridancollege.budget.store.Cloud
 import ca.sheridancollege.budget.store.CloudStore
 import ca.sheridancollege.budget.store.DeviceStore
 import ca.sheridancollege.budget.store.Store
 import ca.sheridancollege.budget.store.StoreState
 import ca.sheridancollege.budget.store.errorKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.Locale
 
 class BudgetApplication : Application() {
@@ -37,6 +42,8 @@ class AppModel(private val app: Application) {
     private val prefs = app.getSharedPreferences("budget", Context.MODE_PRIVATE)
     private var deviceMode = prefs.getBoolean("device", false)
     private var busy = false
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val backup = Backup(app, prefs)
 
     var arabic by mutableStateOf(prefs.getString("lang", Locale.getDefault().language) == "ar"); private set
     var theme by mutableStateOf(prefs.getString("theme", "auto")!!); private set
@@ -63,7 +70,11 @@ class AppModel(private val app: Application) {
     fun changeTheme(value: String) { theme = value; prefs.edit().putString("theme", value).apply() }
     fun changeLock(value: Boolean) { lock = value; prefs.edit().putBoolean("lock", value).apply() }
 
-    fun stopped() { stoppedAt = SystemClock.elapsedRealtime() }
+    fun stopped() {
+        stoppedAt = SystemClock.elapsedRealtime()
+        val current = state ?: return
+        if (backup.isDue()) background.launch { runCatching { backup.save(current) }.onFailure { Log.w("BUDget", "Backup failed", it) } }
+    }
     fun started() { if (lock && !unlocking && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true }
 
     private fun followUser() {
@@ -90,6 +101,7 @@ class AppModel(private val app: Application) {
             work(current)
             setDeviceMode(false)
             changeLock(false)
+            backup.turnOff()
             attach(null)
         } finally { busy = false }
         if (Cloud.available) followUser()
