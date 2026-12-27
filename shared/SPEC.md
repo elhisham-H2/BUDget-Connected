@@ -6,17 +6,19 @@ The web, Android and iPhone apps must all follow this document. If an app needs 
 
 ## 1. Scope
 
-**In version 1:** profile, categories, transactions, bills, income sources, debts, savings goals and cards.
+**In version 1:** profile, categories, transactions, bills, income sources, debts, savings goals, cards, jobs, pay, tax costs, free trials and receipt details.
 
-**Not in version 1:** family and business workspaces, bill splits, friends, outings, bank feeds, AI features, receipts and location.
+Jobs, pay, tax costs, free trials and receipt details were added later. Older apps ignore them, so the version is still 1.
 
-**Never synced, in any version:** app passwords and PINs, password hashes and salts, 2FA secrets, recovery codes, full card numbers, and anything from the iPhone app's card and ID vault.
+**Not in version 1:** family and business workspaces, bill splits, friends, outings, bank feeds, AI features, receipt photos and location.
+
+**Never synced, in any version:** app passwords and PINs, password hashes and salts, 2FA secrets, recovery codes, full card numbers, anything from the iPhone app's card and ID vault, faith settings (including whether a donation was zakat), prayer or qibla locations, and receipt photos.
 
 ## 2. Accounts
 
 - Firebase Auth with email and password. The Firebase `uid` owns the data.
 - A new account has a profile and nothing else. Apps may offer starter categories, with limits of 0.
-- Deleting an account deletes every document under `users/{uid}`, then the Auth user. The app must ask for the password again first.
+- Deleting an account deletes every document under `users/{uid}`, then the Auth user. That includes collections the app itself doesn't show. No app may sync a new collection until every app deletes it. The app must ask for the password again first.
 
 ## 3. Shared types
 
@@ -122,6 +124,42 @@ A transfer moves the user's own money, such as paying a credit card or withdrawi
 | `aprBps` | int | 0 to 100000 |
 | `cashbackBps` | int | 0 to 10000 |
 | `dueDay` | int or null | 1 to 31 |
+
+### `users/{uid}/jobs/{id}`
+
+`name` (1 to 80 characters), `isSelfEmployed` (bool) and `hourlyRateMinor` (0 or more).
+
+### `users/{uid}/payEntries/{id}`
+
+| Field | Type | Rule |
+|---|---|---|
+| `jobId` | ID | The job it was for |
+| `localDate` | date | |
+| `minutes` | int | 0 to 60000 |
+| `earnedMinor` | money | Before tax, tips included. 0 or more |
+| `takenOffMinor` | money | Tax, CPP and EI on the pay stub. 0 up to `earnedMinor` |
+| `metres` | int | Work driving. 0 to 100000000 |
+| `notes` | string or null | Up to 1000 characters |
+
+### `users/{uid}/taxCosts/{id}`
+
+| Field | Type | Rule |
+|---|---|---|
+| `kind` | string | `gas`, `maintenance`, `carInsurance`, `registration`, `parking`, `phone`, `supplies`, `otherWork`, `medicine`, `medical`, `tuition`, `studentLoanInterest` or `donation` |
+| `localDate` | date | |
+| `amountMinor` | money | 0 or more |
+| `workBps` | int | The share used for work. 0 to 10000 |
+| `paidBackMinor` | money | What insurance paid back. 0 up to `amountMinor` |
+| `isOfficial` | bool | A donation with an official receipt from a registered charity |
+| `notes` | string or null | Up to 1000 characters |
+
+### `users/{uid}/freeTrials/{id}`
+
+`name` (1 to 80 characters), `endsOn` (date) and `priceMinor` (0 or more).
+
+### `users/{uid}/receipts/{id}`
+
+`store` (1 to 80 characters), `item` (string or null, up to 200 characters), `localDate` (date), `amountMinor` (0 or more), `returnBy` and `warrantyUntil` (date or null), and `taxKind` (a `taxCosts` kind, or null). When `taxKind` is set, the matching tax cost has the same ID. The photo stays on the device.
 
 ## 5. Calculations
 

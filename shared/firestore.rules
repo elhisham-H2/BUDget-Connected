@@ -113,6 +113,45 @@ service cloud.firestore {
         && (data().dueDay == null || whole(data().dueDay, 1, 31));
     }
 
+    function taxKind(v) {
+      return v in ['gas', 'maintenance', 'carInsurance', 'registration', 'parking', 'phone', 'supplies', 'otherWork',
+        'medicine', 'medical', 'tuition', 'studentLoanInterest', 'donation'];
+    }
+
+    function validJob() {
+      return recordShape(['name', 'isSelfEmployed', 'hourlyRateMinor'])
+        && text(data().name, 1, 80) && data().isSelfEmployed is bool && money(data().hourlyRateMinor);
+    }
+
+    function validPayEntry() {
+      return recordShape(['jobId', 'localDate', 'minutes', 'earnedMinor', 'takenOffMinor', 'metres', 'notes'])
+        && id(data().jobId) && date(data().localDate)
+        && whole(data().minutes, 0, 60000) && money(data().earnedMinor)
+        && money(data().takenOffMinor) && data().takenOffMinor <= data().earnedMinor
+        && whole(data().metres, 0, 100000000) && optionalText(data().notes, 1000);
+    }
+
+    function validTaxCost() {
+      return recordShape(['kind', 'localDate', 'amountMinor', 'workBps', 'paidBackMinor', 'isOfficial', 'notes'])
+        && taxKind(data().kind) && date(data().localDate) && money(data().amountMinor)
+        && whole(data().workBps, 0, 10000)
+        && money(data().paidBackMinor) && data().paidBackMinor <= data().amountMinor
+        && data().isOfficial is bool && optionalText(data().notes, 1000);
+    }
+
+    function validFreeTrial() {
+      return recordShape(['name', 'endsOn', 'priceMinor'])
+        && text(data().name, 1, 80) && date(data().endsOn) && money(data().priceMinor);
+    }
+
+    function validReceipt() {
+      return recordShape(['store', 'item', 'localDate', 'amountMinor', 'returnBy', 'warrantyUntil', 'taxKind'])
+        && text(data().store, 1, 80) && optionalText(data().item, 200)
+        && date(data().localDate) && money(data().amountMinor)
+        && optionalDate(data().returnBy) && optionalDate(data().warrantyUntil)
+        && (data().taxKind == null || taxKind(data().taxKind));
+    }
+
     match /users/{uid} {
       allow read, delete: if owns(uid);
       allow create: if owns(uid) && validProfile() && data().createdAt == request.time;
@@ -148,6 +187,26 @@ service cloud.firestore {
       match /cards/{recordId} {
         allow read, delete: if owns(uid);
         allow create, update: if owns(uid) && recordMeta(recordId) && validCard();
+      }
+      match /jobs/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && recordMeta(recordId) && validJob();
+      }
+      match /payEntries/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && recordMeta(recordId) && validPayEntry();
+      }
+      match /taxCosts/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && recordMeta(recordId) && validTaxCost();
+      }
+      match /freeTrials/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && recordMeta(recordId) && validFreeTrial();
+      }
+      match /receipts/{recordId} {
+        allow read, delete: if owns(uid);
+        allow create, update: if owns(uid) && recordMeta(recordId) && validReceipt();
       }
     }
   }

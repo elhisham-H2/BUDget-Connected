@@ -28,6 +28,11 @@ const records = {
     nickname: 'Everyday', issuer: 'Example Bank', network: 'visa', last4: '1234', isCredit: true, anchorBalanceMinor: -500,
     anchorAt: now, limitMinor: 100000, aprBps: 1999, cashbackBps: 150, dueDay: null,
   },
+  jobs: { name: 'Example Deliveries', isSelfEmployed: true, hourlyRateMinor: 0 },
+  payEntries: { jobId: randomUUID(), localDate: '2026-03-01', minutes: 270, earnedMinor: 9000, takenOffMinor: 0, metres: 42500, notes: null },
+  taxCosts: { kind: 'gas', localDate: '2026-03-01', amountMinor: 4500, workBps: 10000, paidBackMinor: 0, isOfficial: false, notes: null },
+  freeTrials: { name: 'Example Music', endsOn: '2026-03-15', priceMinor: 1199 },
+  receipts: { store: 'Example Shop', item: 'Headphones', localDate: '2026-03-01', amountMinor: 7999, returnBy: '2026-03-31', warrantyUntil: null, taxKind: null },
 };
 const ref = (uid, kind, as = uid, id = randomUUID()) => doc(db(as), 'users', uid, kind, id);
 
@@ -84,6 +89,20 @@ test('rejects invalid values', async () => {
     ['bills', { reimbursementMinor: 100001 }], ['categories', { limitMinor: -1 }], ['categories', { name: '' }],
   ];
   for (const [kind, x] of bad) await assertFails(setDoc(ref('alice', kind), { ...records[kind], ...meta(), ...x }));
+});
+
+test('work, trials and receipts reject invalid values and private details', async () => {
+  const bad = (kind, x) => assertFails(setDoc(ref('alice', kind), { ...records[kind], ...meta(), ...x }));
+  await bad('jobs', { hourlyRateMinor: 17.5 });
+  await bad('payEntries', { jobId: 'job' });
+  await bad('payEntries', { takenOffMinor: 9001 });
+  await bad('payEntries', { metres: -1 });
+  await bad('taxCosts', { kind: 'zakat' });
+  await bad('taxCosts', { workBps: 10001 });
+  await bad('taxCosts', { isZakat: true });
+  await bad('freeTrials', { endsOn: null });
+  await bad('receipts', { photo: 'data:image/png;base64,AAAA' });
+  await bad('receipts', { taxKind: 'other' });
 });
 
 test('transfers need a card, no category, and two different cards', async () => {
