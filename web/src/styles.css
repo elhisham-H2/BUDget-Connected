@@ -63,6 +63,8 @@ table { width: 100%; border-collapse: collapse; font-size: .88rem; } td { paddin
 .danger-zone { border-top: 1px solid var(--line); padding-top: 1rem; } .danger-zone form { display: grid; gap: .6rem; }
 .toast { position: fixed; z-index: 5; inset-inline: 1rem; bottom: calc(150px + env(safe-area-inset-bottom)); margin: auto; width: fit-content; max-width: calc(100% - 2rem); display: flex; align-items: center; gap: .5rem; padding: .3rem .3rem .3rem 1rem; border-radius: 14px; background: #1b1530; color: #fff; box-shadow: 0 6px 24px #0006; } .toast button { background: none; border: 0; color: #d8c4ff; }
 .start { max-width: 440px; min-height: 100vh; align-content: center; justify-items: center; text-align: center; padding-block: 2rem; } .start img { border-radius: 22px; } .start form { width: 100%; display: grid; gap: .9rem; text-align: start; }
+.tool { display: grid; gap: .5rem; } .stack { display: grid; gap: 1rem; } .line { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; } .line strong { white-space: nowrap; }
+.verdict { font-size: 1.6rem; font-weight: 800; } .fields.flat { padding: 0; } input[type=range] { padding: 0 !important; accent-color: var(--accent); } .year { width: auto !important; }
 @media (max-width: 460px) { .fields { grid-template-columns: 1fr; } }
 @media (min-width: 860px) {
   .app { padding: 0 0 3rem; padding-inline-start: 200px; } nav { inset: 0 auto 0 0; width: 200px; flex-direction: column; gap: .3rem; padding: 1.2rem .8rem; border: 0; border-inline-end: 1px solid var(--line); } [dir=rtl] nav { inset: 0 0 0 auto; } nav img { display: block; margin: 0 .5rem 1rem; }

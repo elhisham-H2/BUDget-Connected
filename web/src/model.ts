@@ -1,4 +1,6 @@
 // Types and form fields for shared/SPEC.md section 4.
+import { TAX_KINDS, taxGroup } from './taxKinds';
+
 export interface Meta { id: string; schemaVersion: number; createdAt: string; updatedAt: string; deletedAt: string | null }
 export interface Profile {
   schemaVersion: number; displayName: string; currency: string; currencyExponent: number; cycleStartDay: number;
@@ -18,18 +20,24 @@ export interface Card extends Meta {
   nickname: string; issuer: string; network: string; last4: string | null; isCredit: boolean; anchorBalanceMinor: number;
   anchorAt: string; limitMinor: number; aprBps: number; cashbackBps: number; dueDay: number | null;
 }
+export interface Job extends Meta { name: string; isSelfEmployed: boolean; hourlyRateMinor: number }
+export interface PayEntry extends Meta { jobId: string; localDate: string; minutes: number; earnedMinor: number; takenOffMinor: number; metres: number; notes: string | null }
+export interface TaxCost extends Meta { kind: string; localDate: string; amountMinor: number; workBps: number; paidBackMinor: number; isOfficial: boolean; notes: string | null }
+export interface FreeTrial extends Meta { name: string; endsOn: string; priceMinor: number }
+export interface Receipt extends Meta { store: string; item: string | null; localDate: string; amountMinor: number; returnBy: string | null; warrantyUntil: string | null; taxKind: string | null }
 export interface Records {
   categories: Category; transactions: Transaction; bills: Bill; incomeSources: IncomeSource; debts: Debt; savingsGoals: SavingsGoal; cards: Card;
+  jobs: Job; payEntries: PayEntry; taxCosts: TaxCost; freeTrials: FreeTrial; receipts: Receipt;
 }
 export type Kind = keyof Records;
 export type Data = { [K in Kind]: Records[K][] };
 export type Values = Record<string, unknown>;
-export const KINDS: Kind[] = ['categories', 'transactions', 'bills', 'incomeSources', 'debts', 'savingsGoals', 'cards'];
+export const KINDS: Kind[] = ['categories', 'transactions', 'bills', 'incomeSources', 'debts', 'savingsGoals', 'cards', 'jobs', 'payEntries', 'taxCosts', 'freeTrials', 'receipts'];
 export const TIMESTAMPS = ['createdAt', 'updatedAt', 'deletedAt', 'occurredAt', 'anchorAt'];
-export const emptyData = (): Data => ({ categories: [], transactions: [], bills: [], incomeSources: [], debts: [], savingsGoals: [], cards: [] });
+export const emptyData = (): Data => Object.fromEntries(KINDS.map((k) => [k, []])) as unknown as Data;
 export const CURRENCIES: Record<string, number> = { CAD: 2, USD: 2, OMR: 3, EUR: 2, GBP: 2, AED: 2, SAR: 2, KWD: 3, BHD: 3, JPY: 0 };
 
-export type FieldKind = 'text' | 'long' | 'money' | 'percent' | 'day' | 'date' | 'select' | 'bool' | 'category' | 'card' | 'color' | 'last4';
+export type FieldKind = 'text' | 'long' | 'money' | 'percent' | 'day' | 'date' | 'select' | 'bool' | 'category' | 'card' | 'color' | 'last4' | 'hours' | 'km' | 'job';
 export interface Field {
   key: string; kind: FieldKind; label: string; initial: unknown; required?: boolean; min?: number; max?: number;
   options?: string[]; show?: (v: Values) => boolean; hint?: string;
@@ -38,6 +46,9 @@ const name: Field = { key: 'name', kind: 'text', label: 'name', initial: '', req
 const color: Field = { key: 'color', kind: 'color', label: 'color', initial: '7C3AED' };
 const notes: Field = { key: 'notes', kind: 'long', label: 'notes', initial: null, max: 1000 };
 const notTransfer = (v: Values) => v.type !== 'transfer';
+
+const date: Field = { key: 'localDate', kind: 'date', label: 'date', initial: '', required: true };
+const amount: Field = { key: 'amountMinor', kind: 'money', label: 'amount', initial: null, required: true, min: 0 };
 
 export const FIELDS: Record<Kind, Field[]> = {
   transactions: [
@@ -83,6 +94,33 @@ export const FIELDS: Record<Kind, Field[]> = {
     { key: 'aprBps', kind: 'percent', label: 'apr', initial: 0, required: true, min: 0, max: 100000, show: (v) => v.isCredit === true },
     { key: 'dueDay', kind: 'day', label: 'dueDay', initial: null, min: 1, max: 31, show: (v) => v.isCredit === true },
     { key: 'cashbackBps', kind: 'percent', label: 'cashback', initial: 0, required: true, min: 0, max: 10000 },
+  ],
+  jobs: [
+    name, { key: 'isSelfEmployed', kind: 'bool', label: 'isSelfEmployed', initial: false },
+    { key: 'hourlyRateMinor', kind: 'money', label: 'hourlyRate', initial: 0, required: true, min: 0 },
+  ],
+  payEntries: [
+    { key: 'jobId', kind: 'job', label: 'job', initial: '', required: true }, date,
+    { key: 'earnedMinor', kind: 'money', label: 'earned', initial: null, required: true, min: 0, hint: 'earnedHint' },
+    { key: 'takenOffMinor', kind: 'money', label: 'takenOff', initial: 0, required: true, min: 0 },
+    { key: 'minutes', kind: 'hours', label: 'hours', initial: 0, required: true, min: 0, max: 60000 },
+    { key: 'metres', kind: 'km', label: 'workKm', initial: 0, required: true, min: 0, max: 100000000 }, notes,
+  ],
+  taxCosts: [
+    { key: 'kind', kind: 'select', label: 'type', initial: 'gas', options: TAX_KINDS }, amount, date,
+    { key: 'workBps', kind: 'percent', label: 'workShare', initial: 10000, required: true, min: 0, max: 10000, show: (v) => taxGroup(v.kind) === 'work' },
+    { key: 'paidBackMinor', kind: 'money', label: 'paidBack', initial: 0, required: true, min: 0, show: (v) => taxGroup(v.kind) === 'health' },
+    { key: 'isOfficial', kind: 'bool', label: 'isOfficial', initial: false, show: (v) => v.kind === 'donation' }, notes,
+  ],
+  freeTrials: [
+    name, { key: 'endsOn', kind: 'date', label: 'endsOn', initial: '', required: true },
+    { key: 'priceMinor', kind: 'money', label: 'priceAfter', initial: 0, required: true, min: 0 },
+  ],
+  receipts: [
+    { key: 'store', kind: 'text', label: 'store', initial: '', required: true, max: 80 },
+    { key: 'item', kind: 'text', label: 'item', initial: null, max: 200 }, amount, date,
+    { key: 'returnBy', kind: 'date', label: 'returnBy', initial: null }, { key: 'warrantyUntil', kind: 'date', label: 'warrantyUntil', initial: null },
+    { key: 'taxKind', kind: 'select', label: 'countForTaxes', initial: null, options: ['', ...TAX_KINDS] },
   ],
 };
 /** Fields the form doesn't show but the spec requires. */

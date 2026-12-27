@@ -21,6 +21,9 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
     if (f.key === 'localDate' && !old) v = today;
     if (f.kind === 'money') return [f.key, v === null || (!old && v === 0) ? '' : moneyInput(v as number, exp)];
     if (f.kind === 'percent') return [f.key, !v ? '' : String((v as number) / 100)];
+    if (f.kind === 'hours') return [f.key, v ? String(+((v as number) / 60).toFixed(2)) : ''];
+    if (f.kind === 'km') return [f.key, v ? String((v as number) / 1000) : ''];
+    if (f.kind === 'job') return [f.key, v || live(data.jobs)[0]?.id || ''];
     if (f.kind === 'bool') return [f.key, v];
     return [f.key, v === null ? '' : String(v)];
   })));
@@ -38,6 +41,12 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
       if (n === null) return { error: 'badMoney' };
       return n < (f.min ?? 0) || n > (f.max ?? 9e12) ? { error: 'badRange' } : { value: n };
     }
+    if (f.kind === 'hours' || f.kind === 'km') {
+      const n = s ? parseMoney(s, f.kind === 'km' ? 3 : 2) : 0;
+      if (n === null) return { error: 'badNumber' };
+      const value = f.kind === 'km' ? n : Math.round(n * 0.6);
+      return value < 0 || value > f.max! ? { error: 'badRange' } : { value };
+    }
     if (!s) return f.required ? { error: 'needText' } : { value: null };
     if (f.kind === 'day') { const n = Number(s); return Number.isInteger(n) && n >= f.min! && n <= f.max! ? { value: n } : { error: 'badRange' }; }
     if (f.kind === 'last4') return /^\d{4}$/.test(s) ? { value: s } : { error: 'badDigits' };
@@ -54,6 +63,8 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
     }
     if (kind === 'bills' && (values.reimbursementMinor as number) > (values.amountMinor as number)) bad.reimbursementMinor = 'badReimburse';
     if (values.type === 'transfer' && values.cardId === values.toCardId) bad.toCardId = 'badTransfer';
+    if (kind === 'payEntries' && (values.takenOffMinor as number) > (values.earnedMinor as number)) bad.takenOffMinor = 'badTakenOff';
+    if (kind === 'taxCosts' && (values.paidBackMinor as number) > (values.amountMinor as number)) bad.paidBackMinor = 'badPaidBack';
     if (Object.keys(bad).length) {
       setErrors(bad);
       (e.currentTarget as HTMLFormElement).querySelector<HTMLElement>(`[name="${fields.find((f) => bad[f.key])!.key}"]`)?.focus();
@@ -64,11 +75,23 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
       if (balance !== null && values.anchorBalanceMinor === balance) delete values.anchorBalanceMinor;
       else values.anchorAt = new Date().toISOString();
     }
+    const id = record?.id ?? crypto.randomUUID();
+    if (kind === 'receipts') saveTaxCost(id, values);
     if (record) {
       const changes = Object.fromEntries(Object.entries(values).filter(([k, v]) => v !== old![k] || k === 'anchorBalanceMinor'));
       if (Object.keys(changes).length) store.update(kind, record.id, changes);
-    } else store.create(kind, [{ id: crypto.randomUUID(), values: { ...HIDDEN[kind], ...values } }]);
+    } else store.create(kind, [{ id, values: { ...HIDDEN[kind], ...values } }]);
     onClose();
+  }
+
+  /** A receipt that counts for taxes has a matching tax cost with the same ID. */
+  function saveTaxCost(id: string, r: Values) {
+    const cost = data.taxCosts.find((c) => c.id === id);
+    const same = { kind: r.taxKind, localDate: r.localDate, amountMinor: r.amountMinor };
+    if (!r.taxKind) { if (cost && !cost.deletedAt) store.setDeleted('taxCosts', id, true); return; }
+    if (!cost) return store.create('taxCosts', [{ id, values: { ...same, workBps: 10000, paidBackMinor: 0, isOfficial: false, notes: r.store } }]);
+    if (cost.deletedAt) store.setDeleted('taxCosts', id, false);
+    store.update('taxCosts', id, { ...same, paidBackMinor: Math.min(cost.paidBackMinor, r.amountMinor as number) });
   }
 
   const control = (f: Field) => {
@@ -77,13 +100,14 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
     const change = (e: { target: { value: string } }) => set(f.key, e.target.value);
     switch (f.kind) {
       case 'long': return <textarea {...common} rows={2} maxLength={f.max} value={value} onChange={change} />;
-      case 'select': return <select {...common} value={value} onChange={change}>{f.options!.map((o) => <option key={o} value={o}>{t(o === 'card' ? 'byCard' : o)}</option>)}</select>;
+      case 'select': return <select {...common} value={value} onChange={change}>{f.options!.map((o) => <option key={o} value={o}>{t(!o ? 'none' : o === 'card' ? 'byCard' : o)}</option>)}</select>;
       case 'category': return <select {...common} value={value} onChange={change}><option value="">{t('uncategorized')}</option>{live(data.categories).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>;
       case 'card': return <select {...common} value={value} onChange={change}><option value="">{t('none')}</option>{live(data.cards).map((c) => <option key={c.id} value={c.id}>{c.nickname}{c.last4 ? ` ••${c.last4}` : ''}</option>)}</select>;
+      case 'job': return <select {...common} value={value} onChange={change}>{live(data.jobs).map((j) => <option key={j.id} value={j.id}>{j.name}</option>)}</select>;
       case 'date': return <input {...common} type="date" value={value} onChange={change} />;
       case 'text': return <input {...common} maxLength={f.max} value={value} onChange={change} autoComplete="off" />;
       case 'last4': return <input {...common} inputMode="numeric" maxLength={4} value={value} onChange={change} autoComplete="off" />;
-      default: return <input {...common} inputMode={f.min! < 0 ? 'text' : 'decimal'} dir="ltr" value={value} onChange={change} autoComplete="off" placeholder={f.kind === 'money' ? moneyInput(0, exp) : f.kind === 'percent' ? '0' : ''} />;
+      default: return <input {...common} inputMode={f.min! < 0 ? 'text' : 'decimal'} dir="ltr" value={value} onChange={change} autoComplete="off" placeholder={f.kind === 'money' ? moneyInput(0, exp) : ['percent', 'hours', 'km'].includes(f.kind) ? '0' : ''} />;
     }
   };
 
@@ -101,7 +125,7 @@ export function RecordForm<K extends Kind>({ kind, record, onClose }: { kind: K;
             const note = errors[f.key] ?? f.hint;
             return (
               <div key={f.key} className="field">
-                <label htmlFor={f.key}>{label}{!f.required && ['long', 'last4', 'day', 'date'].includes(f.kind) && <small> ({t('optional')})</small>}</label>
+                <label htmlFor={f.key}>{label}{!f.required && ['text', 'long', 'last4', 'day', 'date'].includes(f.kind) && <small> ({t('optional')})</small>}</label>
                 {control(f)}
                 {note && <small id={`${f.key}-note`} className={errors[f.key] ? 'error' : ''}>{t(note)}</small>}
               </div>);

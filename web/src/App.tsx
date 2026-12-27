@@ -12,12 +12,13 @@ import type { Store, StoreState } from './store/types';
 import { Settings, type Theme } from './views/Settings';
 import { Onboarding, Welcome } from './views/Start';
 import { Activity, Home, Plan, Wallet, Wealth } from './views/Tabs';
+import { Tools } from './views/Tools';
 
 const pref = {
   get: (k: string) => { try { return localStorage.getItem(`budget.${k}`); } catch { return null; } },
   set: (k: string, v: string) => { try { localStorage.setItem(`budget.${k}`, v); } catch { /* Preferences are optional. */ } },
 };
-const TABS = [['home', 'M3 11 12 4l9 7v9h-6v-6H9v6H3z'], ['plan', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'], ['activity', 'M4 6h16M4 12h16M4 18h10'], ['wallet', 'M3 7h18v12H3zM3 11h18M16 15h2'], ['wealth', 'M4 18 10 12l4 4 6-9M15 7h5v5']] as const;
+const TABS = [['home', 'M3 11 12 4l9 7v9h-6v-6H9v6H3z'], ['plan', 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4'], ['activity', 'M4 6h16M4 12h16M4 18h10'], ['wallet', 'M3 7h18v12H3zM3 11h18M16 15h2'], ['wealth', 'M4 18 10 12l4 4 6-9M15 7h5v5'], ['tools', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z']] as const;
 
 export function App() {
   const [mode, setMode] = useState(pref.get('mode') ?? '');
@@ -69,7 +70,11 @@ function Main({ store, lang, setLang, theme, setTheme, onLeave }: { store: Store
     money: (m) => formatMoney(m, profile.currency, profile.currencyExponent),
     day: (d) => dates.format(new Date(`${d}T00:00:00Z`)),
     edit: (kind, record) => setEditing({ kind, record }),
-    remove: (kind, id) => { store.setDeleted(kind, id, true); setToast({ text: t('deleted'), undo: () => store.setDeleted(kind, id, false) }); },
+    remove: (kind, id) => {
+      const paired = kind === 'receipts' && state.data.taxCosts.some((c) => c.id === id && !c.deletedAt);
+      const set = (deleted: boolean) => { store.setDeleted(kind, id, deleted); if (paired) store.setDeleted('taxCosts', id, deleted); };
+      set(true); setToast({ text: t('deleted'), undo: () => set(false) });
+    },
     say: (text) => setToast({ text }),
   };
   const status = store.mode === 'device' ? 'deviceOnly' : state.pending ? 'waiting' : state.offline ? 'offline' : 'synced';
@@ -79,7 +84,7 @@ function Main({ store, lang, setLang, theme, setTheme, onLeave }: { store: Store
         {TABS.map(([id, path]) => <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}><svg viewBox="0 0 24 24" aria-hidden><path d={path} /></svg>{t(id)}</button>)}</nav>
       <main>
         <header className="top"><h1>{t(tab)}</h1><span className="status" data-status={status}>{t(status)}</span><button type="button" className="quiet" onClick={() => setSettings(true)}>{t('settings')}</button></header>
-        {tab === 'home' && <Home go={setTab} />}{tab === 'plan' && <Plan />}{tab === 'activity' && <Activity />}{tab === 'wallet' && <Wallet />}{tab === 'wealth' && <Wealth />}
+        {tab === 'home' && <Home go={setTab} />}{tab === 'plan' && <Plan />}{tab === 'activity' && <Activity />}{tab === 'wallet' && <Wallet />}{tab === 'wealth' && <Wealth />}{tab === 'tools' && <Tools />}
       </main>
       <button type="button" className="fab primary" onClick={() => setEditing({ kind: 'transactions' })} aria-label={t('addTransaction')}>+</button>
     </div>
